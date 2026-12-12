@@ -8,3 +8,4 @@ supabase_setup/账号密码重置-*.csv
 
 # 本地性能改动备份，不入库
 *.bak_perf
+*.bak_*
