@@ -5,9 +5,11 @@
    - 有缓存先在很短时间内等一次线上最新 HTML；拿到且构建号更新就用新的，
      拿不到或没变化就回缓存；后台始终把成功的新 HTML 写回缓存，下次打开即最新。
    - 版本号直接从 HTML 的 app-build meta 提取，不依赖外部 version.json。 */
-const E11_VERSION = "2026-12-13v265r134-160000";
+const E11_VERSION = "2026-12-13v265r155-235500";
 const E11_CACHE = "e11-shell-" + E11_VERSION;
 const E11_INDEX = "./index.html";
+/* 提示音很小（合计约 40KB），一起预缓存，断网时发消息也有声 */
+const E11_SOUNDS = ["./sound-d.mp3", "./sound-u.mp3", "./sound-m.mp3", "./sound-silence.wav"];
 /* 有旧壳缓存时，在线在短等待内优先取一次线上最新 HTML，避免一直停在旧壳；离线则回缓存。 */
 const E11_WAIT_FRESH = 150;
 const E11_TIMEOUT = 150;
@@ -33,6 +35,8 @@ self.addEventListener("install", (e) => {
         const refs = (t.match(/e11\.css\?v=[^"']+|e11-core\.js\?v=[^"']+/g) || []);
         for (const r of refs) { try { await c.add(new Request("./" + r, { cache: "reload" })); } catch (_) {} }
       } catch (_) {}
+      /* 提示音：离线发消息也要有声音 */
+      for (const s of E11_SOUNDS) { try { await c.add(new Request(s, { cache: "reload" })); } catch (_) {} }
     } catch (_) {}
     try { await self.skipWaiting(); } catch (_) {}
   })());
@@ -162,7 +166,7 @@ self.addEventListener("fetch", (e) => {
     })());
     return;
   }
-  if (req.destination === "style" || req.destination === "script" || req.destination === "image" || req.destination === "font") {
+  if (req.destination === "style" || req.destination === "script" || req.destination === "image" || req.destination === "font" || req.destination === "audio" || req.destination === "video") {
     e.respondWith((async () => {
       try {
         const cache = await caches.open(E11_CACHE);
