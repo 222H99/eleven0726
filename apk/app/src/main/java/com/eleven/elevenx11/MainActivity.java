@@ -223,9 +223,9 @@ public class MainActivity extends Activity {
         String pageUrl = "https://app.local/index.html?v=" + BuildConfig.VERSION_CODE;
         if (pendingOpenChat) pageUrl += "#chat";
         webView.loadUrl(pageUrl);
-        /* v43-235z60f12：APK 启动就自己查线上版本，不依赖网页空闲后的检查。
-           发现更高 versionCode 就自动开始下载，完成后照旧自动拉起安装器。 */
-        checkNativeAutoUpdate();
+        /* APK 纯本地：启动不再自动查线上版本、不自动下载安装新版。
+           （原 checkNativeAutoUpdate() 调用已停用；方法体保留以便后续恢复。） */
+        // checkNativeAutoUpdate();
     }
 
     private void checkNativeAutoUpdate() {
@@ -1295,8 +1295,8 @@ public class MainActivity extends Activity {
                 if (url == null) return "{\"status\":502,\"body\":\"blocked\"}";
                 boolean allowed = url.startsWith("https://elevenx11-production.up.railway.app/api/")
                         || url.startsWith("https://mqdrndfnftoagqarvmij.supabase.co/auth/v1/")
-                        || url.startsWith("https://mqdrndfnftoagqarvmij.supabase.co/storage/v1/")
-                        || url.startsWith("https://4mhd000knq3sz.doubao.link/app/app_17j7cuqfra0/version.json");
+                        || url.startsWith("https://mqdrndfnftoagqarvmij.supabase.co/storage/v1/");
+                        /* APK 纯本地：不再放行线上 version.json 检查更新请求。 */
                 if (!allowed) return "{\"status\":502,\"body\":\"blocked\"}";
                 URL u = new URL(url);
                 conn = (HttpURLConnection) u.openConnection();
@@ -1373,7 +1373,8 @@ public class MainActivity extends Activity {
         public String versionInfo(String url) {
             HttpURLConnection conn = null;
             try {
-                if (url == null || !url.startsWith("https://4mhd000knq3sz.doubao.link/app/app_17j7cuqfra0/version.json")) {
+                /* APK 纯本地：检查更新不再联网，一律拦截，不返回线上版本。 */
+                if (true || url == null || !url.startsWith("https://4mhd000knq3sz.doubao.link/app/app_17j7cuqfra0/version.json")) {
                     return "{\"status\":502,\"body\":\"blocked\"}";
                 }
                 URL u = new URL(url);
